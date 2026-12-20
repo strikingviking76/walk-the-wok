@@ -1,0 +1,33 @@
+name: Sync Walk the Wok Menu
+
+on:
+  schedule:
+    - cron: "0 20 * * 5" # Saturdays 7:00 AM AEDT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch Google Sheet tabs to data/menu.json
+        env:
+          SHEET_MEALS_CSV: ${{ secrets.SHEET_MEALS_CSV }}
+          SHEET_PREP_CSV: ${{ secrets.SHEET_PREP_CSV }}
+          SHEET_GROCERIES_CSV: ${{ secrets.SHEET_GROCERIES_CSV }}
+        run: python sync.py
+
+      - name: Commit updated menu.json
+        run: |
+          git config user.name "walk-the-wok-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/menu.json
+          git diff --cached --quiet || (git commit -m "chore: refresh Walk the Wok menu" && git push)
