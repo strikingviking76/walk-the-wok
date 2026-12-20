@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Walk the Wok — Put your food where your mouth is</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            canvas: '#EEF2F6',
+            ink: '#0F172A',
+            borderline: '#CBD5E1',
+            tealbrand: { 50: '#F0FDFA', 100: '#CCFBF1', 600: '#0D9488', 700: '#0F766E', 800: '#115E59' },
+            amberbrand: { 50: '#FFFBEB', 100: '#FEF3C7', 500: '#F59E0B', 600: '#D97706', 700: '#B45309' },
+            emeraldbrand: { 50: '#ECFDF5', 100: '#D1FAE5', 600: '#059669', 700: '#047857' },
+            toklime: '#A3E635'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #EEF2F6; color: #0F172A; -webkit-tap-highlight-color: transparent; }
+    .bento-card { background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 1rem; box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04); }
+    .foodtok-frame {
+      aspect-ratio: 9 / 16;
+      max-height: 620px;
+      background: radial-gradient(circle at 30% 18%, rgba(245, 158, 11, 0.28), transparent 45%),
+                  linear-gradient(180deg, #1E293B 0%, #0F172A 62%, #020617 100%);
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="font-sans antialiased pb-24 sm:pb-12">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-borderline">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-ink flex items-center justify-center shrink-0 shadow-sm">
+          <!-- Custom Inline SVG Walking-Wok Mascot -->
+          <svg class="w-9 h-9" viewBox="0 0 44 44" fill="none" aria-label="Walk the Wok mascot">
+            <path d="M15 11.5c0-1.6 1.5-2 1.5-3.5M20 10c0-1.6 1.5-2 1.5-3.5" stroke="#E2E8F0" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="29.5" cy="10.5" r="5" fill="#F59E0B" stroke="#FDE68A" stroke-width="1.2"/>
+            <text x="29.5" y="13.2" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="6.8" fill="#0F172A">$</text>
+            <path d="M31.5 19.5l7-3" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M8.5 18.5h23c0 6.2-5 10.8-11.5 10.8S8.5 24.7 8.5 18.5z" fill="#334155" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+            <circle cx="16.8" cy="22.8" r="1.4" fill="#FFFFFF"/><circle cx="17.2" cy="22.8" r="0.6" fill="#0F172A"/>
+            <circle cx="23.2" cy="22.8" r="1.4" fill="#FFFFFF"/><circle cx="23.6" cy="22.8" r="0.6" fill="#0F172A"/>
+            <path d="M15.8 29.3l-2 5.8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-ink text-white">Singhdom</span>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-ink leading-none">Walk the Wok</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-100">FoodTok × TM7</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate mt-0.5">Singhdom · Put your food where your mouth is • Cheltenham VIC</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="bg-slate-100 p-1 rounded-xl border border-borderline flex items-center">
+          <button id="btn-week-1" onclick="setWeek(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-ink shadow-xs">Week 1</button>
+          <button id="btn-week-2" onclick="setWeek(2)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-500 hover:text-ink">Week 2</button>
+        </div>
+
+        <button onclick="openGuideModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amberbrand-50 hover:bg-amberbrand-100 text-amberbrand-800 border border-amberbrand-200 transition active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="hidden sm:inline">How to Guide</span>
+          <span class="sm:hidden">Guide</span>
+        </button>
+
+        <button onclick="openSyncDrawer()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-ink border border-borderline transition active:scale-95">
+          <svg class="w-3.5 h-3.5 text-tealbrand-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span class="hidden sm:inline">Cookidoo &amp; HA Sync</span>
+          <span class="sm:hidden">Sync</span>
+        </button>
+
+        <button onclick="shareToWhatsApp()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emeraldbrand-600 hover:bg-emeraldbrand-700 text-white shadow-xs transition active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.13c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.264 8.264 0 01-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 012.41 5.83c.02 4.54-3.68 8.23-8.22 8.23z"/></svg>
+          <span class="hidden sm:inline">Share to WhatsApp</span>
+          <span class="sm:hidden">Share</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bento-card p-4">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Active Meals</span>
+        <p id="kpi-active-meals" class="text-2xl sm:text-3xl font-extrabold text-ink mt-1">0</p>
+        <p id="kpi-active-sub" class="text-[11px] text-slate-500 font-medium mt-0.5">Week 1 • Dual-Track</p>
+      </div>
+      <div class="bento-card p-4">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Remaining Prep</span>
+        <p id="kpi-prep-mins" class="text-2xl sm:text-3xl font-extrabold text-ink mt-1">0 <span class="text-base font-bold text-slate-400">mins</span></p>
+        <p id="kpi-prep-sub" class="text-[11px] text-slate-500 font-medium mt-0.5">TM7 &amp; Wok batch</p>
+      </div>
+      <div class="bento-card p-4">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Google Keep Sync</span>
+        <p id="kpi-keep-count" class="text-2xl sm:text-3xl font-extrabold text-ink mt-1">1</p>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amberbrand-100 text-amberbrand-700 mt-1">Eggs (12-pack free-range)</span>
+      </div>
+      <div class="bento-card p-4">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Best Store Savings</span>
+        <p id="kpi-best-savings" class="text-2xl sm:text-3xl font-extrabold text-emeraldbrand-600 mt-1">$0.00</p>
+        <p id="kpi-best-sub" class="text-[11px] text-slate-500 font-medium mt-0.5">4-store price radar</p>
+      </div>
+    </section>
+
+    <!-- TM7 Mode Spec Strip -->
+    <section class="bento-card px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs font-extrabold text-ink">
+        <span class="px-2 py-0.5 rounded-md bg-ink text-white text-[10px] uppercase tracking-wider">Singhdom TM7</span>
+        <span>Thermomix Modes Ready:</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+        <span class="px-2.5 py-1 rounded-full bg-tealbrand-50 text-tealbrand-800 border border-tealbrand-100">Open Cooking 100°C</span>
+        <span class="px-2.5 py-1 rounded-full bg-amberbrand-50 text-amberbrand-800 border border-amberbrand-100">Browning 160°C</span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Varoma 6.8L</span>
+        <span class="px-2.5 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-800 border border-emeraldbrand-100">Fermentation 42°C</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <button id="tab-dashboard" onclick="switchTab('dashboard')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-tealbrand-700 text-white shadow-xs">FoodTok Feed &amp; Meals</button>
+      <button id="tab-shop" onclick="switchTab('shop')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-slate-600 hover:text-ink border border-borderline">Scrooge Shop (Heatmap)</button>
+      <button id="tab-prep" onclick="switchTab('prep')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-slate-600 hover:text-ink border border-borderline">TM7 Prep Timer Window</button>
+      <button id="tab-guide" onclick="switchTab('guide')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-slate-600 hover:text-ink border border-borderline">How to Use &amp; Update</button>
+    </nav>
+
+    <!-- TAB 1: FOODTOK 9:16 FEED + DUAL-TRACK MEALS -->
+    <section id="view-dashboard" class="space-y-6 animate-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Viral 9:16 FoodTok Hero Card -->
+        <div class="lg:col-span-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">#FoodTok 9:16 Spotlight</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="cycleSpotlight(-1)" class="px-2.5 py-1 rounded-lg bg-white border border-borderline text-xs font-bold hover:bg-slate-50 transition">Prev</button>
+              <button onclick="cycleSpotlight(1)" class="px-2.5 py-1 rounded-lg bg-white border border-borderline text-xs font-bold hover:bg-slate-50 transition">Next</button>
+            </div>
+          </div>
+
+          <div id="foodtok-spotlight" class="foodtok-frame w-full rounded-3xl border border-slate-800 text-white p-5 flex flex-col justify-between shadow-xl relative overflow-hidden">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right Column: Store Quick-Compare + Clickable Meal Cards -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bento-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-ink">4-Store Scrooge Basket Radar</h2>
+                <p class="text-[11px] text-slate-500">Tap a store to update route &amp; WhatsApp export.</p>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">AUD</span>
+            </div>
+            <div id="store-compare-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="meals-heading" class="text-base font-extrabold text-ink">Week 1 — Clickable Meal Cards</h2>
+              <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-ink border border-borderline">Main</span>
+                <span class="px-2 py-0.5 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-100">Yohan Veg</span>
+              </div>
+            </div>
+
+            <div id="meals-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCROOGE SHOP HEATMAP -->
+    <section id="view-shop" class="hidden space-y-5 animate-fade">
+      <div class="bento-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-ink">Scrooge Shop — Route &amp; Price Heatmap</h2>
+            <p class="text-xs text-slate-500">Optimal route: Fresh Produce → Butcher → Chilled Veg → Dairy Aisle → Asian Aisle → Mexican Aisle</p>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Selected Basket</span>
+            <span id="shop-selected-total" class="text-2xl font-extrabold text-tealbrand-700">$0.00</span>
+          </div>
+        </div>
+
+        <div id="store-pills" class="flex flex-wrap gap-2"></div>
+
+        <div class="flex items-center justify-between text-xs font-bold bg-canvas border border-borderline rounded-xl px-3.5 py-2">
+          <span id="shop-progress-label" class="text-slate-600">0/0 picked</span>
+          <button onclick="resetGroceryTicks()" class="text-amberbrand-700 hover:underline">Reset ticks</button>
+        </div>
+      </div>
+
+      <form onsubmit="handleAddGrocery(event)" class="bento-card p-3.5 flex flex-col sm:flex-row gap-2.5">
+        <input id="add-name" type="text" required placeholder="Add item (e.g., Coriander, Avocados)..." class="flex-1 bg-slate-50 border border-borderline rounded-xl px-3.5 py-2 text-sm" />
+        <select id="add-zone" class="bg-slate-50 border border-borderline rounded-xl px-3 py-2 text-xs font-semibold">
+          <option value="Fresh Produce">Fresh Produce</option>
+          <option value="Butcher">Butcher</option>
+          <option value="Chilled Veg">Chilled Veg</option>
+          <option value="Dairy Aisle">Dairy Aisle</option>
+          <option value="Asian Aisle">Asian Aisle</option>
+          <option value="Mexican Aisle">Mexican Aisle</option>
+        </select>
+        <input id="add-price" type="number" step="0.01" min="0" placeholder="Est. $" class="w-full sm:w-24 bg-slate-50 border border-borderline rounded-xl px-3 py-2 text-sm" />
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-amberbrand-50 border border-amberbrand-100 text-[11px] font-bold text-amberbrand-700 cursor-pointer shrink-0">
+          <input id="add-keep" type="checkbox" class="accent-amberbrand-600 w-4 h-4" />
+          From Google Keep
+        </label>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs sm:text-sm font-bold shrink-0">Add Item</button>
+      </form>
+
+      <div class="bento-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[740px]">
+            <thead>
+              <tr class="border-b border-borderline text-[11px] font-extrabold uppercase tracking-wider text-slate-500 bg-slate-50">
+                <th class="py-3 px-4 w-10">Done</th>
+                <th class="py-3 px-3">Item &amp; Source</th>
+                <th class="py-3 px-3">Zone</th>
+                <th class="py-3 px-3 text-right" id="th-woolworths">Woolworths</th>
+                <th class="py-3 px-3 text-right" id="th-coles">Coles</th>
+                <th class="py-3 px-3 text-right" id="th-aldi">Aldi</th>
+                <th class="py-3 px-3 text-right" id="th-dandenong">Dandenong Mkt</th>
+              </tr>
+            </thead>
+            <tbody id="heatmap-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tfoot id="heatmap-tfoot" class="bg-slate-50 border-t-2 border-borderline font-extrabold text-sm"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE STEP-BY-STEP PREP WINDOW + COUNTDOWN TIMER -->
+    <section id="view-prep" class="hidden space-y-5 animate-fade">
+      <div class="bento-card p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-7 space-y-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-100">Active Prep Window</span>
+          <h2 id="active-prep-title" class="text-lg sm:text-xl font-extrabold text-ink">Select a prep step below</h2>
+          <p id="active-prep-spec" class="text-xs sm:text-sm text-slate-600">Tap any TM7 or Wok batch card to load its exact temperature, speed, and countdown timer.</p>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+            <div id="prep-progress-bar" class="h-full bg-tealbrand-700 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-ink text-white rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400 block">Countdown Timer</span>
+            <span id="prep-timer-display" class="text-3xl font-black tracking-tight text-toklime">10:00</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="togglePrepTimer()" id="prep-timer-btn" class="px-4 py-2 rounded-xl bg-toklime text-ink text-xs font-extrabold hover:opacity-95 active:scale-95">Start</button>
+            <button onclick="resetPrepTimer()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold hover:bg-slate-700">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="prep-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 4: HOW TO USE & UPDATE (SINGHDOM PLAYBOOK) -->
+    <section id="view-guide" class="hidden space-y-5 animate-fade">
+      <div class="bento-card p-5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-100">Singhdom · Walk the Wok Playbook</span>
+          <span id="guide-last-updated" class="text-[11px] font-semibold text-slate-500">Last refreshed: 20 Dec 2026</span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-ink">How to Use &amp; Update the Family Hub</h2>
+        <p class="text-xs sm:text-sm text-slate-600">Keep one permanent WhatsApp link pinned in the family group. Every week or mid-week swap flows through the Google Sheet control panel without changing your URL.</p>
+      </div>
+
+      <div id="guide-content-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Tabbed Recipe & Nutritional Benefits Modal -->
+  <!-- How to Guide Modal -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 backdrop-blur-xs p-0 sm:p-4" onclick="if(event.target.id==='guide-modal')closeGuideModal()">
+    <div class="bg-white w-full sm:max-w-2xl max-h-[90vh] rounded-t-2xl sm:rounded-2xl shadow-2xl border border-borderline overflow-hidden flex flex-col animate-fade">
+      <div class="px-5 py-4 border-b border-borderline bg-slate-50 flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-tealbrand-700">Singhdom · Quick Reference</span>
+          <h3 class="text-lg font-extrabold text-ink leading-tight">How to Use &amp; Update Walk the Wok</h3>
+        </div>
+        <button onclick="closeGuideModal()" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600">✕</button>
+      </div>
+      <div id="guide-modal-body" class="p-5 overflow-y-auto space-y-3 text-xs sm:text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- Cookidoo & Home Assistant Sync Drawer -->
+  <div id="sync-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-ink/60 backdrop-blur-xs" onclick="if(event.target.id==='sync-drawer')closeSyncDrawer()">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl border-l border-borderline flex flex-col animate-fade">
+      <div class="px-5 py-4 border-b border-borderline bg-slate-50 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-ink">Cookidoo &amp; Home Assistant Sync</h3>
+          <p class="text-xs text-slate-500">Automation guide + live CSV loader</p>
+        </div>
+        <button onclick="closeSyncDrawer()" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs leading-relaxed">
+        <div class="rounded-xl bg-amberbrand-50 border border-amberbrand-200 p-3.5 space-y-1.5">
+          <p class="font-extrabold text-amberbrand-900">What works automatically vs. manual handoff</p>
+          <p class="text-amberbrand-900/90"><strong>Cookidoo:</strong> Vorwerk does not provide a public third-party write API to push recipes directly onto a TM7. Use <em>Created Recipes</em> in Cookidoo for saved ingredient lists, and run the TM7 mode settings shown on each card.</p>
+          <p class="text-amberbrand-900/90"><strong>Home Assistant:</strong> Trigger your GitHub Actions sync with a <code>workflow_dispatch</code> webhook or embed your persistent URL inside a Webpage dashboard card.</p>
+        </div>
+
+        <form onsubmit="handleSheetSync(event)" class="space-y-3">
+          <div>
+            <label class="block font-bold text-ink mb-1">Published Meals CSV URL</label>
+            <input id="csv-meals-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full bg-slate-50 border border-borderline rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block font-bold text-ink mb-1">Published Groceries CSV URL</label>
+            <input id="csv-groceries-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full bg-slate-50 border border-borderline rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="resetToBuiltInData()" class="px-3.5 py-2 rounded-xl font-bold text-slate-600 hover:bg-slate-100">Reset Default</button>
+            <button type="submit" class="px-4 py-2 rounded-xl font-bold bg-tealbrand-700 hover:bg-tealbrand-800 text-white">Load CSV</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-ink text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-xl">
+    <span id="toast-msg">Copied!</span>
+  </div>
+
+  <script>
+    const STORES = [
+      { key: 'woolworths', name: 'Woolworths Southland', short: 'Woolworths' },
+      { key: 'coles', name: 'Coles', short: 'Coles' },
+      { key: 'aldi', name: 'Aldi', short: 'Aldi' },
+      { key: 'dandenong', name: 'Dandenong Market', short: 'Dandenong Mkt' }
+    ];
+    const ROUTE_ORDER = ['Fresh Produce', 'Butcher', 'Chilled Veg', 'Dairy Aisle', 'Asian Aisle', 'Mexican Aisle'];
+
+    const MEAL_ART = {
+      curry: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#292524"/><circle cx="60" cy="64" r="36" fill="#B91C1C"/><circle cx="60" cy="64" r="29" fill="#F59E0B"/><circle cx="48" cy="56" r="7" fill="#FEF3C7"/><circle cx="71" cy="60" r="6" fill="#FEF3C7"/><circle cx="60" cy="74" r="5" fill="#10B981"/></svg>`,
+      wok: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#1E293B"/><path d="M20 64h80c0 22-17 36-40 36S20 86 20 64z" fill="#0F172A"/><path d="M26 63c6-16 20-25 34-25s28 9 34 25" fill="#F59E0B"/><path d="M32 58c8-7 18-7 26 0s18 7 26 0" stroke="#10B981" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`,
+      chilli: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#3F1D1D"/><circle cx="60" cy="64" r="35" fill="#DC2626"/><rect x="42" y="48" width="14" height="12" rx="3" fill="#F97316"/><rect x="64" y="52" width="14" height="12" rx="3" fill="#FDE68A"/><circle cx="58" cy="73" r="6" fill="#1E293B"/></svg>`,
+      frittata: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#FEF3C7"/><circle cx="60" cy="60" r="36" fill="#F59E0B"/><circle cx="60" cy="60" r="28" fill="#FDE68A"/><circle cx="48" cy="54" r="6" fill="#10B981"/><circle cx="70" cy="58" r="5" fill="#EF4444"/><circle cx="58" cy="72" r="5" fill="#10B981"/></svg>`,
+      coconut: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#ECFDF5"/><circle cx="60" cy="62" r="35" fill="#0F172A"/><path d="M30 62c8-18 24-26 30-26s22 8 30 26" fill="#FFFBEB"/><rect x="40" y="50" width="16" height="11" rx="3" fill="#F59E0B"/><rect x="64" y="52" width="15" height="10" rx="3" fill="#FBBF24"/></svg>`,
+      honey: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#FFF7ED"/><circle cx="60" cy="62" r="36" fill="#1C1917"/><path d="M30 62c8-18 24-26 30-26s22 8 30 26" fill="#FEF3C7"/><rect x="42" y="49" width="15" height="11" rx="3" fill="#D97706"/><rect x="63" y="51" width="15" height="11" rx="3" fill="#F59E0B"/></svg>`,
+      pizza: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#FFFBEB"/><path d="M60 22L22 92c22 10 54 10 76 0L60 22z" fill="#F59E0B"/><path d="M60 36L34 84c16 7 36 7 52 0L60 36z" fill="#FDE68A"/><circle cx="60" cy="56" r="6" fill="#DC2626"/><circle cx="48" cy="74" r="6" fill="#DC2626"/><circle cx="72" cy="74" r="6" fill="#10B981"/></svg>`,
+      pepper: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#0F172A"/><circle cx="60" cy="64" r="36" fill="#115E59"/><path d="M30 62c8-18 24-26 30-26s22 8 30 26" fill="#FFFBEB"/><rect x="40" y="48" width="16" height="13" rx="3" fill="#F59E0B"/><rect x="64" y="50" width="16" height="13" rx="3" fill="#D97706"/><circle cx="52" cy="42" r="2.5" fill="#0F172A"/><circle cx="70" cy="44" r="2.5" fill="#0F172A"/></svg>`
+    };
+
+    const DEFAULT_MEALS = [
+      {
+        id: 'w1-mon', week: 1, day: 'Mon', title: 'Rich Dhaba-Style Goat Curry / Paneer Bhurji', art: 'curry',
+        main: 'Bone-in goat curry + rice', yohan: 'Paneer Bhurji (fresh crumbly paneer)',
+        time: 25, protein: '46g', kcal: '590 kcal', tm7Mode: 'Browning 160°C + Open Cooking 100°C', chef: 'Sanjeev Kapoor', active: true, isNew: false,
+        nutrition: { fiber: '6g', iron: '34% RDI', proteinPct: 92, carbPct: 68, fatPct: 54, benefits: ['High bioavailable iron & zinc for recovery', 'Anti-inflammatory turmeric & ginger-garlic matrix', 'Warm fresh crumbly paneer bhurji for Yohan'] },
+        ingredients: { main: ['1kg bone-in goat (marinated overnight)', '3 tbsp ghee + 250ml hot water'], veg: ['300g fresh crumbly paneer', 'Baby spinach & splash of milk'], shared: ['3 brown onions, whole spices & pureed tomatoes', 'Fresh basmati rice'] },
+        steps: ['Caramelise onions with whole spices in TM7 (Browning 160°C / 4 min).', 'Sear goat 8–10 mins until oil separates.', 'Pressure cook 20–22 mins with 250ml hot water; rest 10 mins.', 'Sauté Yohan’s paneer bhurji with cumin, tomato & spinach for 4–5 mins.']
+      },
+      {
+        id: 'w1-tue', week: 1, day: 'Tue', title: 'Crispy Tofu & Crisp Veg Hokkien Noodles', art: 'wok',
+        main: 'Seared chicken thigh add-on', yohan: 'Cubed firm tofu',
+        time: 12, protein: '38g', kcal: '540 kcal', tm7Mode: 'Varoma 6.8L Steam + Wok Sear', chef: 'RecipeTin Eats', active: true, isNew: false,
+        nutrition: { fiber: '8g', iron: '26% RDI', proteinPct: 78, carbPct: 72, fatPct: 40, benefits: ['Plant-forward calcium from firm tofu', 'Cruciferous bok choy, carrot & celery crunch', 'Ready in 12 mins on busy weeknights'] },
+        ingredients: { main: ['350g chicken thighs, thinly sliced'], veg: ['250g firm tofu, cubed'], shared: ['500g Hokkien noodles', '2 bunches baby bok choy, carrots, celery & capsicum', '2½ tbsp soy + 2 tbsp veg oyster sauce + 1 tbsp cornflour'] },
+        steps: ['Soak noodles in boiling water 60 sec & drain.', 'Crisp tofu cubes 3–4 mins; sear chicken separately.', 'Flash-fry hardy veg 2½ mins on high heat.', 'Toss noodles, greens & stirred sauce for 90 sec until glossy.']
+      },
+      {
+        id: 'w1-wed', week: 1, day: 'Wed', title: 'TM7 Spiced Sweet Potato & Black Bean Chilli', art: 'chilli',
+        main: 'Warmed leftover chicken + cheese', yohan: 'Philadelphia Protein cream cheese + pizza blend',
+        time: 22, protein: '35g', kcal: '520 kcal', tm7Mode: 'Open Cooking 100°C Reverse', chef: 'Viral / Household', active: true, isNew: false,
+        nutrition: { fiber: '12g', iron: '30% RDI', proteinPct: 74, carbPct: 80, fatPct: 38, benefits: ['Slow-release beta-carotene sweet potato carbs', 'High-protein dairy finish without heavy cream', 'Gut-friendly soluble fibre from black beans'] },
+        ingredients: { main: ['250g warmed chicken'], veg: ['Philadelphia Protein cream cheese + pizza blend'], shared: ['2 sweet potatoes, cubed', '1 tin La Costena black beans, passata, cumin & smoked paprika'] },
+        steps: ['Blitz aromatics in TM7 & sauté spices 3 min.', 'Add sweet potato, passata & water; cook 14 min / 100°C Reverse.', 'Fold in rinsed black beans & cook 4 min.', 'Bowl up and finish each track with cheese.']
+      },
+      {
+        id: 'w1-thu', week: 1, day: 'Thu', title: 'Ruffie Frittatas & Crisp Veg Sides', art: 'frittata',
+        main: 'Warmed chicken + feta salad', yohan: 'Ruffie Zucchini & Leek Frittata + salad',
+        time: 12, protein: '28g', kcal: '430 kcal', tm7Mode: 'Air Fryer 190°C', chef: 'Household Express', active: true, isNew: false,
+        nutrition: { fiber: '5g', iron: '18% RDI', proteinPct: 62, carbPct: 45, fatPct: 48, benefits: ['Fast complete egg protein with zero chopping', 'Hydrating cucumber & tomato side salad', 'Low-effort midweek reset dinner'] },
+        ingredients: { main: ['200g cooked chicken strips'], veg: ['Ruffie Zucchini & Leek Frittatas'], shared: ['Cucumber, cherry tomatoes & baby spinach', 'Crumbled feta & lemon drizzle'] },
+        steps: ['Preheat air fryer to 190°C.', 'Warm frittatas 8–10 mins until golden and crisp.', 'Toss cucumber, tomato & spinach with lemon oil.', 'Plate each track with crumbled feta.']
+      },
+      {
+        id: 'w1-fri', week: 1, day: 'Fri', title: 'Crispy Veg Coconut-Water Glaze Stir-Fry', art: 'coconut',
+        main: 'Seared soy-garlic chicken thighs', yohan: 'Crispy Riverina haloumi strips',
+        time: 12, protein: '32g', kcal: '490 kcal', tm7Mode: 'Wok High-Heat', chef: 'Household Remix', active: true, isNew: false,
+        nutrition: { fiber: '6g', iron: '20% RDI', proteinPct: 68, carbPct: 64, fatPct: 46, benefits: ['Natural coconut-water glaze with no refined sugar', 'Electrolyte-rich greens & fresh basil', 'Light Friday fakeaway bowl'] },
+        ingredients: { main: ['300g chicken thighs, sliced'], veg: ['1 block Riverina haloumi, sliced'], shared: ['300ml coconut water, soy, veg oyster & cornflour', 'Bok choy, mushrooms, baby spinach & jasmine rice'] },
+        steps: ['Whisk glaze ingredients in a jug.', 'Dry-sear haloumi 2 mins/side; sear chicken separately.', 'Flash-fry mushrooms & bok choy stems 2 mins.', 'Pour glaze, toss 90 sec & serve over jasmine rice.']
+      },
+      {
+        id: 'w1-sat', week: 1, day: 'Sat', title: 'Honey Garlic Chicken / Tofu Rice Bowls', art: 'honey',
+        main: 'Honey garlic chicken thighs', yohan: 'Crispy honey garlic firm tofu',
+        time: 15, protein: '39g', kcal: '560 kcal', tm7Mode: 'Wok High-Heat + TM7 Rice', chef: 'RecipeTin Eats', active: true, isNew: false,
+        nutrition: { fiber: '5g', iron: '22% RDI', proteinPct: 80, carbPct: 76, fatPct: 36, benefits: ['Lean protein with sticky garlic-soy flavour', 'Quick energy jasmine rice for active weekends', 'Crisp cucumber & carrot freshness'] },
+        ingredients: { main: ['500g chicken thighs, diced'], veg: ['250g firm tofu, cubed'], shared: ['Honey, soy, minced garlic & rice vinegar', 'Steamed jasmine rice, cucumber & carrots'] },
+        steps: ['Whisk honey, soy, garlic & rice vinegar.', 'Pan-sear tofu and chicken separately until golden.', 'Toss each protein briefly in the sticky glaze.', 'Serve over steamed rice with crisp veg ribbons.']
+      },
+      {
+        id: 'w1-sun', week: 1, day: 'Sun', title: 'Homemade Pizza / Wraps & Salad Night', art: 'pizza',
+        main: 'Chicken & onion flatbread pizza', yohan: 'Paneer, capsicum & spinach flatbread',
+        time: 15, protein: '33g', kcal: '510 kcal', tm7Mode: 'Air Fryer / Oven 200°C', chef: 'Family Favourite', active: true, isNew: false,
+        nutrition: { fiber: '5g', iron: '19% RDI', proteinPct: 70, carbPct: 74, fatPct: 44, benefits: ['Calcium-rich melted cheese & paneer', 'Zero dough proving for fast Sunday nights', 'Fresh side salad boosts micronutrients'] },
+        ingredients: { main: ['250g cooked chicken strips'], veg: ['200g crumbled paneer + baby spinach'], shared: ['4 flatbreads/wraps, salsa/passata & pizza blend cheese', 'Crisp cucumber & tomato salad'] },
+        steps: ['Spread sauce base onto flatbreads.', 'Scatter pizza blend cheese & toppings per track.', 'Air fry or bake at 200°C for 6–7 mins until bubbling.', 'Slice & serve with crisp side salad.']
+      },
+      {
+        id: 'w2-sat', week: 2, day: 'Sat', title: 'Neil Perry-Style Flash-Seared Asian Greens & Black Pepper Bowl', art: 'pepper',
+        main: '600g chicken thighs + soy', yohan: '250g firm tofu or haloumi',
+        time: 12, protein: '40g', kcal: '530 kcal', tm7Mode: 'Wok High-Heat + TM7 Sauce Jug', chef: 'Neil Perry', active: true, isNew: true,
+        nutrition: { fiber: '7g', iron: '28% RDI', proteinPct: 86, carbPct: 62, fatPct: 40, benefits: ['Piperine black-pepper digestive kick', 'Crisp chlorophyll-rich bok choy & capsicum', 'Balanced dual-track high-protein bowl'] },
+        ingredients: { main: ['600g chicken thighs, sliced + 1 tbsp soy'], veg: ['250g firm tofu or haloumi, sliced'], shared: ['2 bunches baby bok choy, red capsicum & celery', 'Garlic, ginger, light soy, veg oyster & coarse black pepper', 'Steamed jasmine rice'] },
+        steps: ['Whisk black pepper glaze in a jug.', 'Sear tofu/haloumi 2 mins/side; sear soy-tossed chicken 3–4 mins separately.', 'Blister greens 2½ mins in smoking-hot wok.', 'Pour glaze, toss 60–90 sec & serve over jasmine rice.']
+      }
+    ];
+
+    const DEFAULT_GROCERIES = [
+      { id: 'g1', name: 'Eggs (12-pack free-range)', category: 'Dairy & Fridge', source: 'Google Keep', prices: { woolworths: 6.50, coles: 6.50, aldi: 5.29, dandenong: 5.50 }, zone: 'Dairy Aisle' },
+      { id: 'g2', name: 'Bone-in Goat (1kg)', category: 'Meat', source: 'Meal Plan', prices: { woolworths: 24.00, coles: 23.00, aldi: 0.00, dandenong: 18.00 }, zone: 'Butcher' },
+      { id: 'g3', name: 'Chicken Thighs (1kg)', category: 'Meat', source: 'Meal Plan', prices: { woolworths: 14.00, coles: 14.00, aldi: 12.99, dandenong: 11.50 }, zone: 'Butcher' },
+      { id: 'g4', name: 'Firm Tofu (2 blocks)', category: 'Dairy & Fridge', source: 'Meal Plan', prices: { woolworths: 5.50, coles: 5.50, aldi: 4.50, dandenong: 4.00 }, zone: 'Chilled Veg' },
+      { id: 'g5', name: 'Full-cream Milk (1L)', category: 'Dairy & Fridge', source: 'Meal Plan', prices: { woolworths: 1.60, coles: 1.60, aldi: 1.55, dandenong: 1.50 }, zone: 'Dairy Aisle' },
+      { id: 'g6', name: 'Hokkien Noodles (500g)', category: 'Pantry', source: 'Meal Plan', prices: { woolworths: 3.20, coles: 3.20, aldi: 2.80, dandenong: 2.50 }, zone: 'Asian Aisle' },
+      { id: 'g7', name: 'Baby Bok Choy (2 bunches)', category: 'Produce', source: 'Meal Plan', prices: { woolworths: 4.50, coles: 4.50, aldi: 3.50, dandenong: 2.50 }, zone: 'Fresh Produce' },
+      { id: 'g8', name: 'Sweet Potatoes (2 med-large)', category: 'Produce', source: 'Meal Plan', prices: { woolworths: 3.50, coles: 3.50, aldi: 2.99, dandenong: 2.20 }, zone: 'Fresh Produce' },
+      { id: 'g9', name: 'La Costena Black Beans (400g)', category: 'Pantry', source: 'Meal Plan', prices: { woolworths: 2.50, coles: 2.50, aldi: 0.00, dandenong: 2.00 }, zone: 'Mexican Aisle' }
+    ];
+
+    const DEFAULT_PREP = [
+      { id: 'P1', day: 'Sun', title: 'Make TM7 Yoghurt / Dahi', mode: 'Fermentation 42°C', time: 10, note: '1L full-cream milk + 2 tbsp starter, 8–10h at 42°C' },
+      { id: 'P2', day: 'Sun', title: 'Blitz Ginger-Garlic Paste', mode: 'Open Cooking 100°C', time: 2, note: '15 garlic cloves + fresh ginger + 1 tbsp oil' },
+      { id: 'P3', day: 'Sun', title: 'Overnight Goat Marinade', mode: 'Prep Bowl', time: 5, note: 'Yoghurt, garam masala, turmeric & ginger-garlic' },
+      { id: 'P4', day: 'Sun', title: 'Chop Wok Veg', mode: 'Wok Ready', time: 10, note: 'Slice white bok choy stems separate from leaves' },
+      { id: 'P5', day: 'Sun', title: 'Make Fresh Paneer TM7', mode: 'Browning 160°C / Curdle', time: 15, note: 'Use crumbly for bhurji or press for cubes' }
+    ];
+
+    let state = {
+      activeTab: 'dashboard',
+      activeWeek: 1,
+      spotlightIdx: 0,
+      spotlightTrack: 'main',
+      spotlightStep: 0,
+      activeStore: localStorage.getItem('wtw_store') || 'dandenong',
+      meals: JSON.parse(localStorage.getItem('wtw_meals') || 'null') || DEFAULT_MEALS,
+      groceries: JSON.parse(localStorage.getItem('wtw_groceries') || 'null') || DEFAULT_GROCERIES,
+      prepDone: JSON.parse(localStorage.getItem('wtw_prepDone') || '{}'),
+      groceryDone: JSON.parse(localStorage.getItem('wtw_groceryDone') || '{}'),
+      activePrepId: 'P1',
+      activeModalMealId: null,
+      activeModalTab: 'ingredients',
+      timerSeconds: 600,
+      timerRunning: false
+    };
+    let timerInterval = null;
+
+    function saveState() {
+      localStorage.setItem('wtw_store', state.activeStore);
+      localStorage.setItem('wtw_meals', JSON.stringify(state.meals));
+      localStorage.setItem('wtw_groceries', JSON.stringify(state.groceries));
+      localStorage.setItem('wtw_prepDone', JSON.stringify(state.prepDone));
+      localStorage.setItem('wtw_groceryDone', JSON.stringify(state.groceryDone));
+    }
+
+    function getStoreStats() {
+      const stats = {};
+      STORES.forEach(s => {
+        let total = 0, available = 0;
+        state.groceries.forEach(g => {
+          const p = Number(g.prices[s.key] || 0);
+          if (p > 0) { total += p; available++; }
+        });
+        stats[s.key] = { ...s, total, available };
+      });
+      return stats;
+    }
+
+    function renderKPIs() {
+      const activeCount = state.meals.filter(m => m.active).length;
+      document.getElementById('kpi-active-meals').textContent = activeCount;
+      document.getElementById('kpi-active-sub').textContent = `Week ${state.activeWeek} • Dual-Track`;
+
+      const remMins = DEFAULT_PREP.reduce((s, p) => state.prepDone[p.id] ? s : s + p.time, 0);
+      const doneCount = DEFAULT_PREP.filter(p => state.prepDone[p.id]).length;
+      document.getElementById('kpi-prep-mins').innerHTML = `${remMins} <span class="text-base font-bold text-slate-400">mins</span>`;
+      document.getElementById('kpi-prep-sub').textContent = `${doneCount}/${DEFAULT_PREP.length} steps done`;
+
+      const keepCount = state.groceries.filter(g => g.source === 'Google Keep').length;
+      document.getElementById('kpi-keep-count').textContent = keepCount;
+
+      const totals = Object.values(getStoreStats()).map(s => s.total).filter(t => t > 0);
+      const diff = Math.max(0, Math.max(...totals) - Math.min(...totals));
+      document.getElementById('kpi-best-savings').textContent = `$${diff.toFixed(2)}`;
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['dashboard', 'shop', 'prep', 'guide'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-${t}`).className = t === tab
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-tealbrand-700 text-white shadow-xs'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-slate-600 hover:text-ink border border-borderline';
+      });
+      if (tab === 'shop') renderShop();
+      if (tab === 'prep') renderPrep();
+      if (tab === 'guide') renderGuideSections();
+    }
+
+    const GUIDE_SECTIONS = [
+      {
+        title: '1. Using the App on Mobile (Family)',
+        badge: 'Daily',
+        steps: [
+          'Use Prev / Next on the #FoodTok 9:16 Spotlight card to browse meals, switch Main vs Yohan Veg, and tap the 4-step scrubber.',
+          'Tap any meal image or card to inspect Ingredients, Step-by-Step instructions, and Nutritional Benefits gauges.',
+          'Tap Share to WhatsApp to copy the active store basket, Google Keep items, and weekly menu for the family chat.'
+        ]
+      },
+      {
+        title: '2. Swapping Meals in Google Sheets',
+        badge: 'Control Panel',
+        steps: [
+          'Open "Walk the Wok — Control Panel" and go to the Meals tab (keep the Dashboard tab for visual rollups).',
+          'Edit meal titles, dual-track notes, or toggle Active (YES/NO) to retire a dish you had recently.',
+          'Save changes; your published CSV tabs feed the next automated refresh cleanly.'
+        ]
+      },
+      {
+        title: '3. Voice Notes to Google Keep',
+        badge: 'Groceries',
+        steps: [
+          'When an item runs out in the kitchen, dictate it straight into Google Keep (e.g., "free-range eggs").',
+          'Add or verify it in Scrooge Shop with the From Google Keep badge so the family sees synced pantry items.',
+          'Tick items off along the optimal store route and reset ticks after each shop.'
+        ]
+      },
+      {
+        title: '4. Zero-Touch GitHub Actions Refresh',
+        badge: 'Automation',
+        steps: [
+          'Keep your single permanent GitHub Pages or Cloudflare Pages URL pinned in the WhatsApp group description.',
+          'weekly-refresh.yml runs sync.py on schedule every Saturday morning and commits updated data/menu.json.',
+          'For an urgent mid-week swap, open GitHub Actions → Sync Walk the Wok Menu → Run workflow.'
+        ]
+      },
+      {
+        title: '5. Browser Caching & Troubleshooting',
+        badge: 'Quick Fix',
+        steps: [
+          'If family members still see last week’s menu after a push, tell them to pull down to refresh or hard-reload once.',
+          'Check the Last refreshed timestamp in How to Use & Update to confirm the latest deploy is live.',
+          'If a published CSV fails to load in the Sync drawer, verify File → Share → Publish to web is still enabled.'
+        ]
+      }
+    ];
+
+    function renderGuideHtml() {
+      return GUIDE_SECTIONS.map(sec => `
+        <div class="bento-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-ink">${sec.title}</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-100">${sec.badge}</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 leading-relaxed">
+            ${sec.steps.map(s => `<li>${s}</li>`).join('')}
+          </ol>
+        </div>
+      `).join('');
+    }
+
+    function renderGuideSections() {
+      const target = document.getElementById('guide-content-container');
+      if (target) target.innerHTML = renderGuideHtml();
+    }
+
+    function openGuideModal() {
+      document.getElementById('guide-modal-body').innerHTML = renderGuideHtml();
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    function setWeek(w) {
+      state.activeWeek = w;
+      state.spotlightIdx = 0;
+      state.spotlightStep = 0;
+      document.getElementById('btn-week-1').className = w === 1 ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-ink shadow-xs' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-ink';
+      document.getElementById('btn-week-2').className = w === 2 ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-ink shadow-xs' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-ink';
+      renderDashboard();
+      renderKPIs();
+    }
+
+    function cycleSpotlight(dir) {
+      const list = state.meals.filter(m => m.week === state.activeWeek);
+      if (!list.length) return;
+      state.spotlightIdx = (state.spotlightIdx + dir + list.length) % list.length;
+      state.spotlightStep = 0;
+      renderDashboard();
+    }
+
+    function setSpotlightTrack(track) { state.spotlightTrack = track; renderDashboard(); }
+    function setSpotlightStep(idx) { state.spotlightStep = idx; renderDashboard(); }
+
+    function renderDashboard() {
+      const weekMeals = state.meals.filter(m => m.week === state.activeWeek);
+      const spot = weekMeals[state.spotlightIdx % weekMeals.length] || state.meals[0];
+      const stepLabel = spot.steps[state.spotlightStep] || spot.steps[0];
+
+      document.getElementById('foodtok-spotlight').innerHTML = `
+        <div class="absolute inset-0 opacity-35 pointer-events-none">${MEAL_ART[spot.art] || MEAL_ART.wok}</div>
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-white/15 backdrop-blur-xs border border-white/20">${spot.day} • ${spot.chef}</span>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amberbrand-500 text-ink">${spot.tm7Mode}</span>
+        </div>
+        <div class="relative z-10 space-y-3">
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold">
+            <span class="px-2 py-0.5 rounded bg-black/50">${spot.protein} Protein</span>
+            <span class="px-2 py-0.5 rounded bg-black/50">${spot.kcal}</span>
+            <span class="px-2 py-0.5 rounded bg-black/50">${spot.time} mins</span>
+          </div>
+          <h2 class="text-xl font-black leading-tight">${spot.title}</h2>
+          <!-- Main vs Yohan Veg Toggle -->
+          <div class="flex bg-black/40 p-1 rounded-xl w-fit border border-white/15">
+            <button onclick="setSpotlightTrack('main')" class="px-3 py-1 rounded-lg text-[11px] font-bold transition ${state.spotlightTrack === 'main' ? 'bg-white text-ink' : 'text-slate-300'}">Main</button>
+            <button onclick="setSpotlightTrack('veg')" class="px-3 py-1 rounded-lg text-[11px] font-bold transition ${state.spotlightTrack === 'veg' ? 'bg-emeraldbrand-600 text-white' : 'text-slate-300'}">Yohan Veg</button>
+          </div>
+          <p class="text-xs text-slate-100 font-medium">${state.spotlightTrack === 'main' ? spot.main : spot.yohan}</p>
+          <!-- 4-Step Progress Scrubber -->
+          <div class="space-y-1.5 bg-black/35 p-2.5 rounded-xl border border-white/10">
+            <div class="flex items-center gap-1.5">
+              ${[0,1,2,3].map(i => `<button onclick="setSpotlightStep(${i})" class="h-1.5 flex-1 rounded-full transition ${i <= state.spotlightStep ? 'bg-toklime' : 'bg-white/25'}"></button>`).join('')}
+            </div>
+            <p class="text-[11px] text-slate-200 line-clamp-2"><strong class="text-toklime">Step ${state.spotlightStep + 1}:</strong> ${stepLabel}</p>
+          </div>
+          <button onclick="openMealModal('${spot.id}')" class="w-full py-2.5 rounded-2xl bg-toklime text-ink font-black text-xs sm:text-sm tracking-wide hover:opacity-95 active:scale-98 transition">
+            TAP TO COOK
+          </button>
+        </div>
+      `;
+
+      const statsArr = Object.values(getStoreStats());
+      const maxT = Math.max(...statsArr.map(s => s.total), 1);
+      const minT = Math.min(...statsArr.map(s => s.total));
+      document.getElementById('store-compare-bars').innerHTML = statsArr.map(s => {
+        const active = state.activeStore === s.key;
+        const best = s.total === minT;
+        return `
+          <button onclick="selectStore('${s.key}')" class="text-left p-2.5 rounded-xl border transition ${active ? 'border-tealbrand-700 bg-tealbrand-50/60' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-extrabold text-ink truncate">${s.short} ${best ? '• Best' : ''}</span>
+              <span class="font-extrabold text-ink">$${s.total.toFixed(2)}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${best ? 'bg-emeraldbrand-600' : 'bg-tealbrand-700'}" style="width:${Math.round((s.total / maxT) * 100)}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('meals-heading').textContent = `Week ${state.activeWeek} — Clickable Meal Cards`;
+      document.getElementById('meals-grid').innerHTML = weekMeals.map(m => `
+        <article class="bento-card overflow-hidden flex flex-col justify-between ${m.active ? '' : 'opacity-55'}">
+          <div class="cursor-pointer" onclick="openMealModal('${m.id}')">
+            <div class="h-28 w-full relative overflow-hidden">
+              ${MEAL_ART[m.art] || MEAL_ART.wok}
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-ink/80 text-white">${m.day} • ${m.time}m</span>
+              ${m.isNew ? '<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amberbrand-500 text-white">NEW</span>' : ''}
+            </div>
+            <div class="p-3.5 space-y-2">
+              <h3 class="text-sm font-extrabold text-ink leading-snug">${m.title}</h3>
+              <p class="text-[11px] font-bold text-tealbrand-700">${m.tm7Mode}</p>
+              <p class="text-[11px] text-slate-600"><strong class="text-ink">Main:</strong> ${m.main}</p>
+              <p class="text-[11px] text-emeraldbrand-700 font-semibold"><strong class="text-emeraldbrand-800">Yohan:</strong> ${m.yohan}</p>
+            </div>
+          </div>
+          <div class="px-3.5 py-2.5 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="openMealModal('${m.id}')" class="text-xs font-bold text-tealbrand-700 hover:underline">Recipe &amp; Nutrition</button>
+            <button onclick="toggleMealActive('${m.id}')" class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${m.active ? 'border-borderline text-slate-600' : 'border-amberbrand-200 bg-amberbrand-50 text-amberbrand-700'}">${m.active ? 'Active' : 'Swap'}</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function toggleMealActive(id) {
+      const m = state.meals.find(x => x.id === id);
+      if (!m) return;
+      m.active = !m.active;
+      saveState(); renderDashboard(); renderKPIs();
+    }
+
+    function selectStore(key) {
+      state.activeStore = key;
+      saveState(); renderDashboard();
+      if (state.activeTab === 'shop') renderShop();
+    }
+
+    function renderShop() {
+      const statsObj = getStoreStats();
+      document.getElementById('shop-selected-total').textContent = `$${statsObj[state.activeStore].total.toFixed(2)}`;
+      document.getElementById('store-pills').innerHTML = STORES.map(s => `
+        <button onclick="selectStore('${s.key}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${s.key === state.activeStore ? 'bg-tealbrand-700 text-white border-tealbrand-700' : 'bg-white text-ink border-borderline'}">
+          ${s.name} ($${statsObj[s.key].total.toFixed(2)})
+        </button>
+      `).join('');
+
+      STORES.forEach(s => {
+        const th = document.getElementById(`th-${s.key}`);
+        if (th) th.className = s.key === state.activeStore ? 'py-3 px-3 text-right bg-tealbrand-50 text-tealbrand-800' : 'py-3 px-3 text-right';
+      });
+
+      const sorted = [...state.groceries].sort((a, b) => ROUTE_ORDER.indexOf(a.zone) - ROUTE_ORDER.indexOf(b.zone));
+      const picked = state.groceries.filter(g => state.groceryDone[g.id]).length;
+      document.getElementById('shop-progress-label').textContent = `${picked}/${state.groceries.length} picked`;
+
+      document.getElementById('heatmap-tbody').innerHTML = sorted.map(item => {
+        const checked = !!state.groceryDone[item.id];
+        const pos = STORES.map(s => Number(item.prices[s.key] || 0)).filter(p => p > 0);
+        const minP = pos.length ? Math.min(...pos) : 0;
+        const maxP = pos.length ? Math.max(...pos) : 0;
+        return `
+          <tr class="${checked ? 'opacity-45 bg-slate-50' : ''}">
+            <td class="py-2.5 px-4"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGrocery('${item.id}')" class="w-4 h-4 accent-tealbrand-700 cursor-pointer" /></td>
+            <td class="py-2.5 px-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-semibold ${checked ? 'line-through text-slate-400' : 'text-ink'}">${item.name}</span>
+                ${item.source === 'Google Keep' ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amberbrand-100 text-amberbrand-700">From Google Keep</span>' : ''}
+              </div>
+              <span class="text-[11px] text-slate-500">${item.category}</span>
+            </td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700">${item.zone}</span></td>
+            ${STORES.map(s => {
+              const v = Number(item.prices[s.key] || 0);
+              if (v <= 0) return `<td class="py-2.5 px-3 text-right text-slate-400 bg-slate-50/70">—</td>`;
+              const cls = v === minP ? 'bg-emerald-50 text-emerald-800 font-extrabold' : (v === maxP && maxP > minP ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-800');
+              return `<td class="py-2.5 px-3 text-right text-xs sm:text-sm ${cls}">$${v.toFixed(2)}</td>`;
+            }).join('')}
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('heatmap-tfoot').innerHTML = `
+        <tr>
+          <td colspan="3" class="py-3 px-4 text-xs uppercase tracking-wider text-slate-500">Basket Total</td>
+          ${STORES.map(s => `<td class="py-3 px-3 text-right ${s.key === state.activeStore ? 'bg-tealbrand-50 text-tealbrand-800' : 'text-ink'}">$${statsObj[s.key].total.toFixed(2)}</td>`).join('')}
+        </tr>
+      `;
+    }
+
+    function toggleGrocery(id) { state.groceryDone[id] = !state.groceryDone[id]; saveState(); renderShop(); }
+    function resetGroceryTicks() { state.groceryDone = {}; saveState(); renderShop(); showToast('Ticks reset'); }
+
+    function handleAddGrocery(e) {
+      e.preventDefault();
+      const name = document.getElementById('add-name').value.trim();
+      if (!name) return;
+      const zone = document.getElementById('add-zone').value;
+      const price = parseFloat(document.getElementById('add-price').value) || 3.50;
+      const keep = document.getElementById('add-keep').checked;
+      state.groceries.push({
+        id: 'g-' + Date.now(), name, category: zone, source: keep ? 'Google Keep' : 'Manual', zone,
+        prices: { woolworths: price, coles: price, aldi: Number((price * 0.85).toFixed(2)), dandenong: Number((price * 0.8).toFixed(2)) }
+      });
+      e.target.reset();
+      saveState(); renderKPIs(); renderDashboard(); renderShop(); showToast(`Added "${name}"`);
+    }
+
+    function renderPrep() {
+      const done = DEFAULT_PREP.filter(p => state.prepDone[p.id]).length;
+      document.getElementById('prep-progress-bar').style.width = `${Math.round((done / DEFAULT_PREP.length) * 100)}%`;
+      const active = DEFAULT_PREP.find(p => p.id === state.activePrepId) || DEFAULT_PREP[0];
+      document.getElementById('active-prep-title').textContent = `${active.id}: ${active.title}`;
+      document.getElementById('active-prep-spec').textContent = `${active.mode} • ${active.note}`;
+
+      document.getElementById('prep-cards-grid').innerHTML = DEFAULT_PREP.map(p => {
+        const isDone = !!state.prepDone[p.id];
+        const isSelected = p.id === state.activePrepId;
+        return `
+          <div class="bento-card p-4 space-y-2.5 ${isSelected ? 'ring-2 ring-tealbrand-700' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-tealbrand-50 text-tealbrand-700">${p.mode}</span>
+              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="togglePrep('${p.id}')" class="w-5 h-5 accent-tealbrand-700 cursor-pointer" />
+            </div>
+            <h3 class="text-sm font-extrabold text-ink ${isDone ? 'line-through text-slate-400' : ''}">${p.title}</h3>
+            <p class="text-xs text-slate-500">${p.note}</p>
+            <button onclick="loadPrepTimer('${p.id}', ${p.time})" class="text-xs font-bold text-tealbrand-700 hover:underline">Load ${p.time}m timer</button>
+          </div>
+        `;
+      }).join('');
+      updateTimerDisplay();
+    }
+
+    function togglePrep(id) { state.prepDone[id] = !state.prepDone[id]; saveState(); renderPrep(); renderKPIs(); }
+    function loadPrepTimer(id, mins) {
+      clearInterval(timerInterval); state.timerRunning = false;
+      state.activePrepId = id; state.timerSeconds = mins * 60;
+      document.getElementById('prep-timer-btn').textContent = 'Start';
+      renderPrep();
+    }
+    function togglePrepTimer() {
+      const btn = document.getElementById('prep-timer-btn');
+      if (state.timerRunning) {
+        clearInterval(timerInterval); state.timerRunning = false; btn.textContent = 'Resume'; return;
+      }
+      state.timerRunning = true; btn.textContent = 'Pause';
+      timerInterval = setInterval(() => {
+        if (state.timerSeconds > 0) { state.timerSeconds--; updateTimerDisplay(); }
+        else { clearInterval(timerInterval); state.timerRunning = false; btn.textContent = 'Start'; showToast('TM7 Prep Timer complete!'); }
+      }, 1000);
+    }
+    function resetPrepTimer() {
+      clearInterval(timerInterval); state.timerRunning = false;
+      const p = DEFAULT_PREP.find(x => x.id === state.activePrepId) || DEFAULT_PREP[0];
+      state.timerSeconds = p.time * 60;
+      document.getElementById('prep-timer-btn').textContent = 'Start';
+      updateTimerDisplay();
+    }
+    function updateTimerDisplay() {
+      const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+      const s = String(state.timerSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('prep-timer-display');
+      if (el) el.textContent = `${m}:${s}`;
+    }
+
+    function openMealModal(id) {
+      state.activeModalMealId = id;
+      state.activeModalTab = 'ingredients';
+      renderMealModal();
+      document.getElementById('meal-modal').classList.remove('hidden');
+    }
+
+    function setModalTab(tab) {
+      state.activeModalTab = tab;
+      renderMealModal();
+    }
+
+    function renderMealModal() {
+      const m = state.meals.find(x => x.id === state.activeModalMealId);
+      if (!m) return;
+
+      document.getElementById('meal-modal-header').innerHTML = `
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-tealbrand-700">${m.day} • ${m.tm7Mode}</span>
+          <h3 class="text-lg font-extrabold text-ink leading-tight">${m.title}</h3>
+        </div>
+        <button onclick="closeMealModal()" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600">✕</button>
+      `;
+
+      ['ingredients', 'method', 'nutrition'].forEach(t => {
+        document.getElementById(`mtab-${t}`).className = t === state.activeModalTab
+          ? 'px-3 py-2 text-xs font-extrabold border-b-2 border-tealbrand-700 text-tealbrand-700'
+          : 'px-3 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-ink';
+      });
+
+      const body = document.getElementById('meal-modal-body');
+      if (state.activeModalTab === 'ingredients') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-50 border border-borderline"><span class="text-[10px] font-extrabold uppercase text-slate-500">Main Track</span><p class="text-xs font-bold mt-0.5">${m.main}</p></div>
+            <div class="p-3 rounded-xl bg-emeraldbrand-50 border border-emeraldbrand-100"><span class="text-[10px] font-extrabold uppercase text-emeraldbrand-700">Yohan Veg Track</span><p class="text-xs font-bold text-emeraldbrand-900 mt-0.5">${m.yohan}</p></div>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div><h4 class="font-extrabold text-slate-700 mb-1">Shared Base</h4><ul class="space-y-1">${m.ingredients.shared.map(i => `<li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-tealbrand-700" /><span>${i}</span></li>`).join('')}</ul></div>
+            <div><h4 class="font-extrabold text-slate-700 mb-1">Main Track</h4><ul class="space-y-1">${m.ingredients.main.map(i => `<li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-tealbrand-700" /><span>${i}</span></li>`).join('')}</ul></div>
+            <div><h4 class="font-extrabold text-emeraldbrand-700 mb-1">Yohan Veg Track</h4><ul class="space-y-1">${m.ingredients.veg.map(i => `<li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-emeraldbrand-600" /><span>${i}</span></li>`).join('')}</ul></div>
+          </div>
+        `;
+      } else if (state.activeModalTab === 'method') {
+        body.innerHTML = `
+          <div class="p-3 rounded-xl bg-tealbrand-50 border border-tealbrand-100 text-xs font-bold text-tealbrand-900">TM7 Mode: ${m.tm7Mode}</div>
+          <ol class="list-decimal list-inside space-y-2.5 text-xs sm:text-sm">${m.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-borderline"><span class="text-[10px] font-bold text-slate-500 block">Protein</span><strong class="text-sm">${m.protein}</strong></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-borderline"><span class="text-[10px] font-bold text-slate-500 block">Energy</span><strong class="text-sm">${m.kcal}</strong></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-borderline"><span class="text-[10px] font-bold text-slate-500 block">Fibre</span><strong class="text-sm">${m.nutrition.fiber}</strong></div>
+            <div class="p-2.5 rounded-xl bg-emeraldbrand-50 border border-emeraldbrand-100"><span class="text-[10px] font-bold text-emeraldbrand-700 block">Iron</span><strong class="text-sm text-emeraldbrand-800">${m.nutrition.iron}</strong></div>
+          </div>
+          <div class="space-y-2.5 text-xs font-bold">
+            <div><div class="flex justify-between mb-1"><span>Protein Efficiency</span><span>${m.nutrition.proteinPct}%</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-tealbrand-700" style="width:${m.nutrition.proteinPct}%"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>Slow-Burn Carbs</span><span>${m.nutrition.carbPct}%</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-amberbrand-500" style="width:${m.nutrition.carbPct}%"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>Healthy Fats</span><span>${m.nutrition.fatPct}%</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emeraldbrand-600" style="width:${m.nutrition.fatPct}%"></div></div></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-tealbrand-50 border border-tealbrand-100 space-y-1">
+            <p class="text-xs font-extrabold text-tealbrand-900">Nutritional Benefits</p>
+            <ul class="list-disc list-inside text-xs text-tealbrand-900/90 space-y-0.5">${m.nutrition.benefits.map(b => `<li>${b}</li>`).join('')}</ul>
+          </div>
+        `;
+      }
+    }
+
+    function closeMealModal() { document.getElementById('meal-modal').classList.add('hidden'); }
+    function openSyncDrawer() { document.getElementById('sync-drawer').classList.remove('hidden'); }
+    function closeSyncDrawer() { document.getElementById('sync-drawer').classList.add('hidden'); }
+
+    async function handleSheetSync(e) {
+      e.preventDefault();
+      const mUrl = document.getElementById('csv-meals-url').value.trim();
+      const gUrl = document.getElementById('csv-groceries-url').value.trim();
+      try {
+        if (mUrl && !(await fetch(mUrl)).ok) throw new Error();
+        if (gUrl && !(await fetch(gUrl)).ok) throw new Error();
+        showToast('Published CSV reachable — ready for sync');
+        closeSyncDrawer();
+      } catch {
+        showToast('Check CSV publish-to-web URL');
+      }
+    }
+
+    function resetToBuiltInData() {
+      state.meals = DEFAULT_MEALS; state.groceries = DEFAULT_GROCERIES;
+      saveState(); renderKPIs(); renderDashboard(); renderShop(); closeSyncDrawer();
+      showToast('Reset to built-in data');
+    }
+
+    function shareToWhatsApp() {
+      const s = getStoreStats()[state.activeStore];
+      let text = `🍳 *SINGHDOM · WALK THE WOK — Put your food where your mouth is!*\nStore: *${s.name}* (~$${s.total.toFixed(2)} AUD)\n`;
+      const keep = state.groceries.filter(g => g.source === 'Google Keep');
+      if (keep.length) text += `🎙️ Keep: ${keep.map(k => `${k.name} [From Google Keep]`).join(', ')}\n`;
+      text += `\n*Week ${state.activeWeek}:*\n`;
+      state.meals.filter(m => m.week === state.activeWeek && m.active).forEach(m => {
+        text += `• ${m.day}: ${m.title} (${m.tm7Mode}) — Yohan: ${m.yohan}\n`;
+      });
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('WhatsApp summary copied!'); } catch { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderKPIs(); renderDashboard(); renderShop(); renderPrep(); renderGuideSections();
+    });
+  </script>
+</body>
+</html>
