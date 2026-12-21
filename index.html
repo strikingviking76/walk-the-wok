@@ -539,32 +539,140 @@
       }
     }
 
-    async function tryFetchMenuJson() {
+    const MENU_CSV = {
+      meals: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS0omQo3ySNLsQIC9ORM27ILn_ZAZ2tyRPmy3XW45AMXTMCGcXEYgPG7vtFxHMvGQFy6PfOBSSsxqY2/pub?gid=0&single=true&output=csv',
+      prep: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS0omQo3ySNLsQIC9ORM27ILn_ZAZ2tyRPmy3XW45AMXTMCGcXEYgPG7vtFxHMvGQFy6PfOBSSsxqY2/pub?gid=940671029&single=true&output=csv',
+      groceries: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS0omQo3ySNLsQIC9ORM27ILn_ZAZ2tyRPmy3XW45AMXTMCGcXEYgPG7vtFxHMvGQFy6PfOBSSsxqY2/pub?gid=1810305992&single=true&output=csv'
+    };
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+          if (c === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; } else { quoted = false; }
+          } else {
+            field += c;
+          }
+        } else if (c === '"') {
+          quoted = true;
+        } else if (c === ',') {
+          row.push(field);
+          field = '';
+        } else if (c === '\n' || c === '\r') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else {
+          field += c;
+        }
+      }
+      if (field !== '' || row.length) { row.push(field); rows.push(row); }
+      const header = (rows.shift() || []).map(h => h.trim());
+      return rows
+        .filter(r => r.some(v => v.trim() !== ''))
+        .map(r => Object.fromEntries(header.map((h, i) => [h, (r[i] || '').trim()])));
+    }
+
+    function csvMoney(v) {
+      const n = parseFloat(String(v || '').replace(/[^0-9.\-]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    async function fetchCsv(url) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 2500);
+      const timer = setTimeout(() => ctrl.abort(), 8000);
       try {
-        const res = await fetch('./data/menu.json', { signal: ctrl.signal, cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data.groceries) && data.groceries.length && typeof data.groceries[0].prices === 'object') {
-          state.groceries = data.groceries;
-        }
-        if (Array.isArray(data.prep) && data.prep.length && data.prep[0].title) {
-          state.prep = data.prep.map((p, i) => ({
-            id: p.id || `P${i + 1}`,
-            day: p.day || 'Sun',
-            title: p.title,
-            mode: p.mode || 'TM7 Prep',
-            time: Number(p.time || p.mins || 10),
-            note: p.note || ''
-          }));
-        }
-        state.syncLabel = data.updated_at ? 'Synced via GitHub Actions' : 'menu.json loaded';
-        renderAll();
-      } catch {
-        // Silent fallback to built-in data
+        const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return parseCsv(await res.text());
       } finally {
         clearTimeout(timer);
+      }
+    }
+
+    // Reads the three published Control Panel tabs on every page load.
+    // Any tab that fails to load keeps the built-in data for that section.
+    async function tryFetchMenuJson() {
+      const [mealsRes, prepRes, grocRes] = await Promise.allSettled([
+        fetchCsv(MENU_CSV.meals), fetchCsv(MENU_CSV.prep), fetchCsv(MENU_CSV.groceries)
+      ]);
+      let loaded = false;
+
+      if (mealsRes.status === 'fulfilled') {
+        const rows = mealsRes.value.filter(r =>
+          (r['Active (YES/NO)'] || 'YES').toUpperCase() === 'YES' && r.Week && r.Day && r['Meal Title']);
+        if (rows.length) {
+          const sheetWeeks = new Set(rows.map(r => Number(r.Week)));
+          const kept = DEFAULT_MEALS.filter(m => !sheetWeeks.has(m.week));
+          const artKeys = Object.keys(MEAL_ART);
+          const fromSheet = rows.map((r, i) => ({
+            id: `w${Number(r.Week)}-${r.Day.toLowerCase()}`,
+            week: Number(r.Week),
+            day: r.Day,
+            title: r['Meal Title'],
+            art: artKeys[i % artKeys.length],
+            main: r['Main Track'],
+            yohan: r['Yohan Veg Track'],
+            time: Number(r['Time (mins)']) || 15,
+            protein: '',
+            kcal: '',
+            tm7Mode: r['Appliance/Method'] || '',
+            chef: r['Chef Style'] || '',
+            active: true,
+            isNew: false,
+            nutrition: { fiber: '', iron: '', proteinPct: 0, carbPct: 0, fatPct: 0, benefits: [] },
+            ingredients: { main: [r['Main Track']], veg: [r['Yohan Veg Track']], shared: [] },
+            steps: []
+          }));
+          state.meals = [...kept, ...fromSheet];
+          loaded = true;
+        }
+      }
+
+      if (prepRes.status === 'fulfilled') {
+        const rows = prepRes.value.filter(r => r.Task);
+        if (rows.length) {
+          state.prep = rows.map((r, i) => ({
+            id: r['Task ID'] || `P${i + 1}`,
+            day: r.Day || 'Sun',
+            title: r.Task,
+            mode: r['Appliance/Tool'] || 'TM7 Prep',
+            time: Number(r['Duration (mins)']) || 10,
+            note: r.Notes || ''
+          }));
+          state.activePrepId = state.prep[0].id;
+          loaded = true;
+        }
+      }
+
+      if (grocRes.status === 'fulfilled') {
+        const cols = { woolworths: 'Woolworths Southland', coles: 'Coles', aldi: 'Aldi', dandenong: 'Dandenong Market' };
+        const rows = grocRes.value.filter(r => r.Item);
+        if (rows.length) {
+          state.groceries = rows.map((r, i) => ({
+            id: `g${i + 1}`,
+            name: r.Item,
+            category: r.Category || '',
+            source: r.Source || '',
+            prices: Object.fromEntries(Object.entries(cols).map(([k, c]) => [k, csvMoney(r[c])])),
+            zone: r['Route Zone'] || ''
+          }));
+          // Zones from the sheet that the built-in route order doesn't know go at the end.
+          state.groceries.forEach(g => { if (g.zone && !ROUTE_ORDER.includes(g.zone)) ROUTE_ORDER.push(g.zone); });
+          loaded = true;
+        }
+      }
+
+      if (loaded) {
+        state.syncLabel = 'Live from Google Sheets';
+        renderAll();
       }
     }
 
